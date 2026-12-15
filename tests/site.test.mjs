@@ -31,12 +31,20 @@ test('no external requests: src=, <link href>, CSS url(), @import', () => {
   assert.ok(!/<img\b/i.test(html) || !/lexaloffle\.com\/media/.test(html));
 });
 
-test('back link goes to the overview, EN and DE; language from ?lang= or browser', () => {
-  assert.match(html, /<a class="brand" id="home" href="https:\/\/games\.luport\.de\/"/);
-  assert.ok(html.includes("'https://games.luport.de/'+(de?'de/':'')"));
+test('brand is just "Luport" and links to luport.de; language from ?lang=, saved choice or browser', () => {
+  assert.match(html, /<a class="brand" id="home" href="https:\/\/luport\.de\/" target="_top"><span class="dot" aria-hidden="true"><\/span> Luport<\/a>/);
   assert.ok(html.includes('lang=(de|en)'));
+  assert.ok(html.includes("localStorage.getItem('luport-lang')"));
   assert.match(html, /<html lang="en"/);
-  assert.ok(!/luport\.de\/index\.html|target="_top"|postMessage/.test(html));
+  assert.ok(!/luport\.de\/index\.html|postMessage/.test(html));
+});
+
+test('framed: own navigation hidden; direct call opens the page in the games.luport.de viewer', () => {
+  assert.ok(html.includes("window.self!==window.top"));
+  assert.ok(html.includes("className+=' embedded'"));
+  assert.ok(html.includes("location.replace(location.origin+'/#block-shots')"));
+  assert.match(css, /html\.embedded \.topbar\{display:none\}/);
+  assert.ok(html.includes("e.data.type==='luport:lang'"), 'language follows the start page');
 });
 
 test('both languages present, language toggle works without parent frame', () => {
