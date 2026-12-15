@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.className+=' js';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block Shots — erklärt / explained</title>
+<meta name="description" content="Block Shots — a PICO-8 block breaker by luport_dev. Plain-language explainer (DE/EN).">
+<link rel="stylesheet" href="detail-base.css">
+<style>
+:root{
+  --neon:#29adff;          /* PICO-8 blue (12) */
+  --neon-2:#83e8ff;        /* lighter cyan-blue */
+  --neon-soft:rgba(41,173,255,.12);
+}
+
+/* gameplay gif */
+.shot{margin:40px 0 4px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.shot .frame{
+  border:1px solid var(--line-strong);border-radius:14px;padding:12px;
+  background:var(--panel);backdrop-filter:blur(7px);
+  box-shadow:0 24px 70px -34px var(--neon);max-width:100%;
+}
+.shot .frame img{
+  display:block;width:300px;max-width:78vw;height:auto;border-radius:7px;
+  image-rendering:pixelated;background:#000;
+}
+.shot figcaption{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+
+/* mechanics: numbered cards */
+.auto-grid{display:grid;gap:16px;margin-top:8px}
+.auto{
+  border:1px solid var(--line-strong);border-radius:14px;padding:22px 24px 20px;
+  background:var(--panel);backdrop-filter:blur(7px);position:relative;overflow:hidden;
+  transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s;
+}
+.auto:hover{transform:translateY(-3px);border-color:rgba(41,173,255,.4);box-shadow:0 14px 40px -22px rgba(41,173,255,.5)}
+
+.auto h3{margin:0 0 8px;display:flex;align-items:center;gap:12px}
+.auto h3 .k{font-family:ui-monospace,monospace;font-size:12px;font-weight:700;color:#021019;background:var(--neon);border-radius:6px;padding:3px 9px;letter-spacing:.05em}
+.auto p{margin:0;color:var(--ink-dim);font-size:14.5px}
+.auto p+p{margin-top:9px}
+
+/* table */
+.tablewrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:14px;background:var(--panel);backdrop-filter:blur(7px)}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:13.5px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:ui-monospace,monospace;font-weight:700;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--neon);background:rgba(41,173,255,.04)}
+tr:last-child td{border-bottom:0}
+td:first-child{color:#e9eef4;font-weight:700}
+
+/* with/without */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.compare .card{border-radius:14px;padding:22px;border:1px solid var(--line-strong);background:var(--panel)}
+.compare .card.bad{border-color:rgba(255,93,115,.3)}
+.compare .card.good{border-color:rgba(41,173,255,.35);box-shadow:0 0 50px -30px var(--neon) inset}
+.compare .card h4{font-family:ui-monospace,monospace;margin:0 0 10px;font-size:16px;letter-spacing:.02em}
+.compare .bad h4{color:var(--danger)}
+.compare .good h4{color:var(--neon)}
+.compare .card p{margin:0;color:var(--ink-dim);font-size:14px}
+@media (max-width:640px){.compare{grid-template-columns:1fr}}
+
+/* controls / quick guide */
+.install{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start;margin-top:6px}
+.terminal{border:1px solid var(--line-strong);border-radius:14px;background:#020306;overflow:hidden;box-shadow:0 20px 60px -40px var(--neon)}
+.terminal .bar{display:flex;align-items:center;gap:7px;padding:11px 15px;border-bottom:1px solid var(--line);background:rgba(41,173,255,.03)}
+.terminal .bar i{width:10px;height:10px;border-radius:50%;background:var(--ink-faint);display:inline-block}
+.terminal .bar i:nth-child(1){background:var(--danger)}
+.terminal .bar i:nth-child(2){background:#ffce5d}
+.terminal .bar i:nth-child(3){background:var(--neon)}
+.terminal .bar .ttl{margin-left:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)}
+.terminal pre{margin:0;padding:18px 18px 20px;font-size:13.5px;line-height:1.9;color:var(--ink);overflow-x:auto;white-space:pre}
+.terminal .pr{color:var(--neon);user-select:none}
+.terminal .cm{color:var(--ink-faint)}
+.terminal .hl{color:#eaeff4;font-weight:700}
+.install .note{font-size:14px;color:var(--ink-dim)}
+.install .note h3{margin-top:0}
+.install .reqs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.install .reqs span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--neon);border:1px solid var(--line-strong);border-radius:6px;padding:5px 10px;background:var(--neon-soft)}
+.bigrepo{display:inline-flex;align-items:center;gap:11px;margin-top:6px;font-family:ui-monospace,monospace;font-weight:700;font-size:15px;letter-spacing:.01em;color:#021019;background:var(--neon);border-radius:10px;padding:13px 20px;border-bottom:0;box-shadow:0 0 30px -8px var(--neon);transition:transform .25s,box-shadow .25s}
+.bigrepo:hover{transform:translateY(-2px);box-shadow:0 0 44px -6px var(--neon)}
+.bigrepo svg{width:18px;height:18px;fill:currentColor}
+@media (max-width:640px){.install{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="synapse"></canvas>
+
+<header>
+  <div class="wrap">
+    <div class="topbar reveal">
+      <a class="brand" id="home" href="https://games.luport.de/"><span class="dot" aria-hidden="true"></span> Luport Games / Block Shots</a>
+      <div class="right">
+        <div class="langtoggle" role="group" aria-label="Language">
+          <button id="btn-de" type="button" aria-pressed="false">DE</button>
+          <button id="btn-en" type="button" aria-pressed="true">EN</button>
+        </div>
+        <a class="repolink" href="https://www.lexaloffle.com/bbs/?tid=149101" target="_blank" rel="noopener" aria-label="Play on Lexaloffle BBS">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5a.5.5 0 0 1 .77-.42l9 5.5a.5.5 0 0 1 0 .84l-9 5.5A.5.5 0 0 1 3 13.5v-11Z"/></svg>
+          <span>Play</span>
+        </a>
+      </div>
+    </div>
+
+    <p class="eyebrow reveal" data-lang="de">„Block Shots" einfach erklärt</p>
+    <p class="eyebrow reveal" data-lang="en">Block Shots, in plain language</p>
+
+    <h1 class="hero reveal">
+      <span data-lang="de">Ziel · Schieß · <span class="accent">Zerstör</span></span>
+      <span data-lang="en">Aim · Shoot · <span class="accent">Smash</span></span>
+    </h1>
+
+    <p class="hero-sub reveal" data-lang="de">
+      <b>Block Shots</b> ist ein PICO-8 Block-Breaker von <b>luport_dev</b>. Du zielst, feuerst
+      eine Salve Bälle ab und brichst nummerierte Blöcke, bevor sie nach unten zur Deadline
+      vorrücken. Eine einfache Idee — endlos, fordernd, schwer wieder loszulassen.
+    </p>
+    <p class="hero-sub reveal" data-lang="en">
+      <b>Block Shots</b> is a PICO-8 block breaker by <b>luport_dev</b>. You aim, fire a volley of
+      balls and break numbered blocks before they advance down to the deadline. A simple idea —
+      endless, demanding and hard to put down.
+    </p>
+
+    <div class="meta-row reveal">
+      <span class="tag">// pico-8</span>
+      <span class="tag">// block breaker</span>
+      <span class="tag">// endless</span>
+      <span class="tag">// highscore</span>
+    </div>
+
+    <figure class="shot reveal">
+      <div class="frame">
+        <img src="media/ingame1.gif" alt="Block Shots gameplay" loading="lazy" width="300" height="300">
+      </div>
+      <figcaption data-lang="de">// live-gameplay</figcaption>
+      <figcaption data-lang="en">// live gameplay</figcaption>
+    </figure>
+
+    <p class="shot reveal">
+      <a class="bigrepo" href="https://www.lexaloffle.com/bbs/?tid=149101" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5a.5.5 0 0 1 .77-.42l9 5.5a.5.5 0 0 1 0 .84l-9 5.5A.5.5 0 0 1 3 13.5v-11Z"/></svg>
+        <span data-lang="de">Auf Lexaloffle spielen</span><span data-lang="en">Play on Lexaloffle</span>
+      </a>
+    </p>
+  </div>
+</header>
+
+<main>
+
+<!-- 0. CONTROLS / QUICK GUIDE -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">→</span>
+      <h2 data-lang="de">Leg in 5 Sekunden los</h2>
+      <h2 data-lang="en">Start playing in 5 seconds</h2>
+    </div>
+    <div class="install">
+      <div class="terminal reveal">
+        <div class="bar"><i></i><i></i><i></i><span class="ttl">controls</span></div>
+        <pre data-lang="de"><span class="cm"># 1 · Winkel einstellen</span>
+<span class="pr">&gt;</span> <span class="hl">⬅️ ➡️</span>  Zielwinkel justieren
+
+<span class="cm"># 2 · Salve abfeuern</span>
+<span class="pr">&gt;</span> <span class="hl">🅾️</span>     Bälle freigeben
+
+<span class="cm"># 3 · Neustart (mit Bestätigung)</span>
+<span class="pr">&gt;</span> <span class="hl">❎</span>     Spiel neu starten</pre>
+        <pre data-lang="en"><span class="cm"># 1 · Set the angle</span>
+<span class="pr">&gt;</span> <span class="hl">⬅️ ➡️</span>  Adjust aim angle
+
+<span class="cm"># 2 · Fire the volley</span>
+<span class="pr">&gt;</span> <span class="hl">🅾️</span>     Release the balls
+
+<span class="cm"># 3 · Restart (with confirm)</span>
+<span class="pr">&gt;</span> <span class="hl">❎</span>     Restart the game</pre>
+      </div>
+      <div class="note reveal" data-lang="de">
+        <h3>Direkt im Browser</h3>
+        <div class="reqs"><span>kein Download</span><span>Maus oder Tasten</span><span>Desktop · Mobil</span></div>
+        <p>Läuft direkt im PICO-8 BBS-Player. Einfach auf „Play" klicken, zielen und feuern.</p>
+        <a class="bigrepo" href="https://www.lexaloffle.com/bbs/?tid=149101" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5a.5.5 0 0 1 .77-.42l9 5.5a.5.5 0 0 1 0 .84l-9 5.5A.5.5 0 0 1 3 13.5v-11Z"/></svg>
+          Jetzt spielen
+        </a>
+      </div>
+      <div class="note reveal" data-lang="en">
+        <h3>Straight in the browser</h3>
+        <div class="reqs"><span>no download</span><span>mouse or keys</span><span>desktop · mobile</span></div>
+        <p>Runs right inside the PICO-8 BBS player. Just hit "Play", aim and fire.</p>
+        <a class="bigrepo" href="https://www.lexaloffle.com/bbs/?tid=149101" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5a.5.5 0 0 1 .77-.42l9 5.5a.5.5 0 0 1 0 .84l-9 5.5A.5.5 0 0 1 3 13.5v-11Z"/></svg>
+          Play now
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1. THE IDEA -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">01</span>
+      <h2 data-lang="de">Die Idee</h2>
+      <h2 data-lang="en">The idea</h2>
+    </div>
+    <p class="reveal" data-lang="de">
+      Oben sitzen Blöcke, jeder mit einer Zahl. Diese Zahl ist seine Lebensenergie: Jeder Treffer
+      zieht eins ab, bei null verschwindet der Block. Du steuerst unten einen Launcher, stellst
+      einen Winkel ein und schießt eine ganze Salve Bälle los. Sie prallen von Wänden und Blöcken
+      ab und arbeiten sich durch das Feld.
+    </p>
+    <p class="reveal" data-lang="en">
+      Blocks sit at the top, each carrying a number. That number is its health: every hit drops it
+      by one, and at zero the block is gone. You control a launcher at the bottom, set an angle and
+      fire a whole volley of balls. They ricochet off walls and blocks, chewing through the field.
+    </p>
+    <div class="why reveal">
+      <span class="lbl" data-lang="de">Warum es funktioniert</span>
+      <span class="lbl" data-lang="en">Why it works</span>
+      <p data-lang="de">Ein einziger Winkel pro Runde — aber wo die Bälle abprallen, ist kaum
+        vorhersehbar. Diese Spannung zwischen klarer Eingabe und chaotischem Ergebnis macht den Reiz aus.</p>
+      <p data-lang="en">One angle per round — yet where the balls bounce is barely predictable. That
+        tension between a clean input and a chaotic outcome is the whole hook.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. CORE MECHANICS -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">02</span>
+      <h2 data-lang="de">Kern-Mechaniken</h2>
+      <h2 data-lang="en">Core mechanics</h2>
+    </div>
+    <div class="auto-grid">
+      <div class="auto reveal">
+        
+        <h3><span class="k">LAUNCHER</span> <span data-lang="de">Zielen &amp; Feuern</span><span data-lang="en">Aim &amp; fire</span></h3>
+        <p data-lang="de">Mit links/rechts stellst du den Winkel ein, ein Indikator zeigt die Richtung. Auf Knopfdruck lösen sich die Bälle nacheinander mit kurzer Verzögerung.</p>
+        <p data-lang="en">Left/right sets the angle, with a visual indicator showing direction. On the button press the balls release one after another with a short delay.</p>
+      </div>
+      <div class="auto reveal">
+        
+        <h3><span class="k">PHYSIK</span> <span data-lang="de">Ball-Verhalten</span><span data-lang="en">Ball behaviour</span></h3>
+        <p data-lang="de">Bälle prallen von Wänden und festen Objekten ab; Tempo und Richtung folgen aus dem Abschusswinkel. Am unteren Rand liegt die Kill-Zone — wer sie berührt, ist raus. Die Ballfarbe richtet sich nach dem höchsten Blockwert.</p>
+        <p data-lang="en">Balls bounce off walls and solid objects; speed and direction come from the launch angle. The bottom edge is a kill zone — touch it and the ball is gone. Ball colour tracks the highest block value on screen.</p>
+      </div>
+      <div class="auto reveal">
+        
+        <h3><span class="k">BLÖCKE</span> <span data-lang="de">Zahlen, die fallen</span><span data-lang="en">Numbers that fall</span></h3>
+        <p data-lang="de">Jeder Block hat einen Wert, der bei Treffern sinkt und bei null verschwindet. Nach jeder Runde rückt eine neue Reihe oben nach und alles wandert ein Stück nach unten. Erreichen die Blöcke die Deadline, ist das Spiel vorbei.</p>
+        <p data-lang="en">Each block has a value that drops on hits and disappears at zero. After every round a new row spawns at the top and everything shifts down. If the blocks reach the deadline, it's game over.</p>
+      </div>
+      <div class="auto reveal">
+        
+        <h3><span class="k">LEVEL</span> <span data-lang="de">Steigende Schwierigkeit</span><span data-lang="en">Rising difficulty</span></h3>
+        <p data-lang="de">Neue Reihen werden zunehmend schwerer: Blockanzahl und Position pro Reihe sind zufällig innerhalb fester Grenzen. Als Ausgleich bekommst du mit jedem Level mehr Bälle.</p>
+        <p data-lang="en">New rows get progressively tougher: block count and positions per row are randomised within set limits. To balance it, you gain more balls as the levels climb.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. ANATOMY TABLE -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">03</span>
+      <h2 data-lang="de">Auf einen Blick</h2>
+      <h2 data-lang="en">At a glance</h2>
+    </div>
+    <div class="tablewrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th data-lang="de">Element</th><th data-lang="en">Element</th>
+            <th data-lang="de">Was es tut</th><th data-lang="en">What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span data-lang="de">Launcher</span><span data-lang="en">Launcher</span></td>
+            <td><span data-lang="de">Stellt den Abschusswinkel ein und gibt die Bälle in Folge frei.</span><span data-lang="en">Sets the launch angle and releases the balls in sequence.</span></td>
+          </tr>
+          <tr>
+            <td><span data-lang="de">Ball</span><span data-lang="en">Ball</span></td>
+            <td><span data-lang="de">Prallt ab, zieht pro Treffer einen Punkt vom Blockwert ab, stirbt unten.</span><span data-lang="en">Bounces, removes one from a block's value per hit, dies at the bottom.</span></td>
+          </tr>
+          <tr>
+            <td><span data-lang="de">Block</span><span data-lang="en">Block</span></td>
+            <td><span data-lang="de">Trägt eine Zahl als Lebensenergie; verschwindet bei null.</span><span data-lang="en">Carries a number as health; disappears at zero.</span></td>
+          </tr>
+          <tr>
+            <td><span data-lang="de">Deadline</span><span data-lang="en">Deadline</span></td>
+            <td><span data-lang="de">Untere Linie — erreichen Blöcke sie, endet das Spiel.</span><span data-lang="en">Bottom line — if blocks reach it, the game ends.</span></td>
+          </tr>
+          <tr>
+            <td><span data-lang="de">Highscore</span><span data-lang="en">Highscore</span></td>
+            <td><span data-lang="de">Beste erreichte Punktzahl, auf dem Game-Over-Screen festgehalten.</span><span data-lang="en">Best score reached, kept on the game-over screen.</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 4. STRATEGY -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">04</span>
+      <h2 data-lang="de">Glück vs. Können</h2>
+      <h2 data-lang="en">Luck vs. skill</h2>
+    </div>
+    <div class="compare">
+      <div class="card bad reveal">
+        <h4 data-lang="de">✗ Breit streuen</h4>
+        <h4 data-lang="en">✗ Fanning wide</h4>
+        <p data-lang="de">Die Bälle in alle Richtungen verteilen fühlt sich produktiv an, ist es aber selten: Viele Bälle verpuffen wirkungslos und die hohen Blöcke bleiben stehen.</p>
+        <p data-lang="en">Spreading balls in every direction feels productive but rarely is: many balls fizzle out and the high-value blocks stay standing.</p>
+      </div>
+      <div class="card good reveal">
+        <h4 data-lang="de">✓ Durchbohren</h4>
+        <h4 data-lang="en">✓ Drilling through</h4>
+        <p data-lang="de">Konzentriere die Salve auf eine Lücke, um <em>hinter</em> die Blöcke zu kommen. Dort prallen die Bälle lange hin und her und räumen ganze Reihen ab.</p>
+        <p data-lang="en">Concentrate the volley on one gap to get <em>behind</em> the blocks. Back there the balls rattle around for ages and clear whole rows.</p>
+      </div>
+    </div>
+    <div class="why reveal">
+      <span class="lbl" data-lang="de">Spät im Spiel</span>
+      <span class="lbl" data-lang="en">Late game</span>
+      <p data-lang="de">Irgendwann zwingen dich die tiefen Blöcke zur Verteidigung — und das Game Over rückt
+        näher. Der letzte Schuss, der noch einmal viele Punkte hinter der Linie holt, ist
+        bittersüß. Spieler haben Level jenseits von 90 erreicht.</p>
+      <p data-lang="en">Eventually the low blocks force you onto the defensive — and game over creeps closer.
+        That last shot, scooping up points behind the line before the inevitable, is bittersweet.
+        Players have pushed past level 90.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. UNDER THE HOOD -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">05</span>
+      <h2 data-lang="de">Unter der Haube</h2>
+      <h2 data-lang="en">Under the hood</h2>
+    </div>
+    <p class="reveal" data-lang="de">
+      Technisch nutzt das Spiel ein kachelbasiertes Kollisionssystem mit Flag-Prüfung. Spielobjekte
+      wie Bälle und Blöcke leben in Tabellen, das Rendering läuft sprite-basiert mit dynamischer
+      Sprite-Auswahl. Eine simple Physik treibt Bewegung und Abpraller; die Kollision wird zwischen
+      Bällen, Wänden und Blöcken geprüft.
+    </p>
+    <p class="reveal" data-lang="en">
+      Under the hood it uses a tile-based collision system with flag checking. Game objects like
+      balls and blocks live in tables, and rendering is sprite-based with dynamic sprite selection.
+      Simple physics drives movement and bounces; collision is checked between balls, walls and blocks.
+    </p>
+    <p class="reveal" data-lang="de">
+      Ein netter Kniff: Die Block-Zahlen sind eigene 4×4-Pixel-Sprites — alle 99 davon von Hand
+      gezeichnet, damit zweistellige Werte in die winzigen Kacheln passen und zum Look des Spiels passen.
+    </p>
+    <p class="reveal" data-lang="en">
+      A neat touch: the block numbers are bespoke 4×4-pixel sprites — all 99 of them hand-drawn, so
+      two-digit values fit the tiny tiles and match the game's look.
+    </p>
+  </div>
+</section>
+
+<div class="closer wrap reveal">
+  <p data-lang="de">Ein Winkel. Eine Salve. <span class="em">Wie weit kommst du?</span></p>
+  <p data-lang="en">One angle. One volley. <span class="em">How far can you get?</span></p>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p data-lang="de">Block Shots von <code>luport_dev</code> · gebaut in PICO-8<br>
+      CC4-BY-NC-SA gilt nur für das Cart auf Lexaloffle. Diese Seite und ihr Code: Alle Rechte vorbehalten.<br>
+      Erklärseite, kein offizielles Lexaloffle-Material.</p>
+    <p data-lang="en">Block Shots by <code>luport_dev</code> · built in PICO-8<br>
+      CC4-BY-NC-SA applies only to the cart on Lexaloffle. This page and its code: All rights reserved.<br>
+      Explainer page, not official Lexaloffle material.</p>
+      <p class="legal-links"><span data-lang="de"><a href="https://games.luport.de/de/impressum/">Impressum</a> · <a href="https://games.luport.de/de/datenschutz/">Datenschutz</a></span><span data-lang="en"><a href="https://games.luport.de/impressum/">Legal notice</a> · <a href="https://games.luport.de/privacy/">Privacy</a></span></p>
+  </div>
+</footer>
+
+<script>
+function setLang(l){
+  var de=l==='de';
+  document.documentElement.lang=l;
+  document.getElementById('btn-de').setAttribute('aria-pressed',de);
+  document.getElementById('btn-en').setAttribute('aria-pressed',!de);
+  /* back link to the overview in the matching language */
+  document.getElementById('home').href='https://games.luport.de/'+(de?'de/':'');
+}
+/* language: ?lang=de|en wins (the overview adds it), otherwise the browser language */
+(function(){
+  var q=/[?&]lang=(de|en)\b/.exec(location.search);
+  setLang(q?q[1]:(/^de\b/i.test(navigator.language||'')?'de':'en'));
+  document.getElementById('btn-de').addEventListener('click',function(){setLang('de');});
+  document.getElementById('btn-en').addEventListener('click',function(){setLang('en');});
+})();
+
+/* reveal on scroll */
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
+  },{threshold:.12});
+  els.forEach(function(e){io.observe(e);});
+})();
+
+/* synapse / bouncing-ball canvas background */
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var c=document.getElementById('synapse'),x=c.getContext('2d');
+  var DPR=Math.min(window.devicePixelRatio||1,2),W,H,nodes=[],mx=-9999,my=-9999;
+  function resize(){
+    W=c.width=innerWidth*DPR;H=c.height=innerHeight*DPR;
+    c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';
+    var n=Math.min(46,Math.floor(innerWidth/34));nodes=[];
+    for(var i=0;i<n;i++){
+      nodes.push({px:Math.random()*W,py:Math.random()*H,
+        vx:(Math.random()-.5)*.22*DPR,vy:(Math.random()-.5)*.22*DPR,r:(Math.random()*1.6+.6)*DPR});
+    }
+  }
+  resize();addEventListener('resize',resize);
+  addEventListener('mousemove',function(e){mx=e.clientX*DPR;my=e.clientY*DPR;});
+  addEventListener('mouseout',function(){mx=-9999;my=-9999;});
+  function frame(){
+    x.clearRect(0,0,W,H);
+    for(var i=0;i<nodes.length;i++){
+      var n=nodes[i];n.px+=n.vx;n.py+=n.vy;
+      if(n.px<0||n.px>W)n.vx*=-1;
+      if(n.py<0||n.py>H)n.vy*=-1;
+      for(var j=i+1;j<nodes.length;j++){
+        var m=nodes[j],dx=n.px-m.px,dy=n.py-m.py,d=Math.hypot(dx,dy);
+        if(d<150*DPR){
+          x.strokeStyle='rgba(41,173,255,'+(0.12*(1-d/(150*DPR)))+')';
+          x.lineWidth=1;x.beginPath();x.moveTo(n.px,n.py);x.lineTo(m.px,m.py);x.stroke();
+        }
+      }
+      var ddc=Math.hypot(n.px-mx,n.py-my);
+      var near=ddc<200*DPR?(1-ddc/(200*DPR)):0;
+      x.fillStyle='rgba(41,173,255,'+(0.25+near*0.7)+')';
+      x.beginPath();x.arc(n.px,n.py,n.r+near*1.4*DPR,0,6.2832);x.fill();
+    }
+    if(!reduce)requestAnimationFrame(frame);
+  }
+  if(reduce){frame();}else{requestAnimationFrame(frame);}
+})();
+</script>
+
+</body>
+</html>
