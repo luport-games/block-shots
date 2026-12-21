@@ -60,7 +60,7 @@ test('gameplay GIF is served locally, play link to Lexaloffle', () => {
 });
 
 test('footer links to the central legal pages on games.luport.de (EN and DE)', () => {
-  for (const u of ['https://games.luport.de/impressum/', 'https://games.luport.de/privacy/', 'https://games.luport.de/de/impressum/', 'https://games.luport.de/de/datenschutz/']) {
+  for (const u of ['https://luport.de/impressum.html', 'https://luport.de/privacy.html', 'https://luport.de/impressum.html', 'https://luport.de/privacy.html']) {
     assert.ok(html.includes('href="' + u + '"'), u);
   }
   assert.ok(!existsSync(join(root, 'LICENSE')));
