@@ -1,11 +1,10 @@
-.DS_Store
-Thumbs.db
-*~
-*.swp
-.idea/
-.vscode/
+node_modules/
+dist/
+dist-test/
+.astro/
 .env
 .env.*
+.DS_Store
 
 # Agent-Anweisungen nur lokal, nie in öffentliche Repos
 AGENTS.md

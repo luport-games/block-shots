@@ -1,0 +1,39 @@
+// Styles der Seite im Spiele-Baukasten. Zuerst die Grundtypografie (aus der früheren detail-base.css,
+// auf die Theme-Variablen des Kits umgestellt), danach die seiteneigenen Bausteine unverändert.
+const base = `
+:root{--ink:var(--fg);--ink-dim:var(--muted);--ink-faint:#5d6773;--line:color-mix(in srgb,var(--neon) 14%,transparent);--line-strong:color-mix(in srgb,var(--neon) 30%,transparent);--panel:rgba(14,18,26,.66);--danger:#ff5d73}
+html[lang="de"] [data-lang="en"],html[lang="en"] [data-lang="de"]{display:none}
+body{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--bg)) 0,var(--bg) 360px)}
+:where(.page) .wrap{max-width:none;margin:0;padding:0}
+.intro{padding:4px 0 30px;border-bottom:1px solid var(--line-strong)}
+.eyebrow{font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--neon);margin:0 0 12px}
+h1.hero{font-size:clamp(2rem,6vw,3rem);margin:.2em 0 .3em;letter-spacing:.01em;color:var(--fg)}
+h1.hero .accent{color:var(--neon)}
+.hero-sub{font-size:1.1rem;color:var(--muted);margin:14px 0 4px}
+.hero-sub b{color:var(--fg)}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--neon);border:1px solid var(--line-strong);border-radius:5px;padding:5px 10px;background:var(--neon-soft)}
+:where(.page) section{padding:36px 0;border-bottom:1px solid var(--line)}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 18px}
+.sec-num{font-family:ui-monospace,monospace;font-weight:800;font-size:15px;color:var(--neon);flex:none}
+:where(.page) h2{font-size:1.35rem;margin:0;color:var(--accent)}
+:where(.page) h3{font-size:1.1rem;margin:24px 0 8px;color:var(--fg)}
+:where(.page) p{margin:0 0 14px}
+:where(.page) strong,.page b{color:#f1f4f7}
+:where(.page) em{color:var(--neon-2);font-style:normal}
+:where(.page) code{font-family:ui-monospace,monospace;font-size:.88em;color:var(--neon);background:var(--neon-soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+:where(.page) a{color:var(--neon-2);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+:where(.page) ul{list-style:none;margin:0 0 18px;padding:0}
+:where(.page) li{position:relative;padding-left:24px;margin:0 0 10px}
+:where(.page) li::before{content:"›";position:absolute;left:4px;top:-1px;color:var(--neon);font-weight:700}
+.why{border-left:2px solid var(--neon);background:linear-gradient(90deg,var(--neon-soft),transparent 90%);padding:14px 20px;margin:14px 0 8px;border-radius:0 8px 8px 0}
+.why .lbl{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--neon);margin-bottom:4px}
+.why p{margin:0;color:var(--muted)}
+.closer{text-align:center;padding:40px 0 10px}
+.closer p{font-family:var(--font-heading);font-weight:700;font-size:clamp(1.2rem,3.4vw,1.6rem);line-height:1.3;color:var(--fg);margin:0 auto}
+.closer .em{color:var(--neon)}
+.credits{color:var(--muted);font-size:.88rem;margin-top:24px}
+@media (max-width:640px){.sec-head{flex-direction:column;gap:4px}}
+`;
+const page = "\n:root{\n  --neon:#29adff;          /* PICO-8 blue (12) */\n  --neon-2:#83e8ff;        /* lighter cyan-blue */\n  --neon-soft:rgba(41,173,255,.12);\n}\n\n/* gameplay gif */\n.shot{margin:40px 0 4px;display:flex;flex-direction:column;align-items:center;gap:12px}\n.shot .frame{\n  border:1px solid var(--line-strong);border-radius:14px;padding:12px;\n  background:var(--panel);backdrop-filter:blur(7px);\n  box-shadow:0 24px 70px -34px var(--neon);max-width:100%;\n}\n.shot .frame img{\n  display:block;width:300px;max-width:78vw;height:auto;border-radius:7px;\n  image-rendering:pixelated;background:#000;\n}\n.shot figcaption{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}\n\n/* mechanics: numbered cards */\n.auto-grid{display:grid;gap:16px;margin-top:8px}\n.auto{\n  border:1px solid var(--line-strong);border-radius:14px;padding:22px 24px 20px;\n  background:var(--panel);backdrop-filter:blur(7px);position:relative;overflow:hidden;\n  transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s;\n}\n.auto:hover{transform:translateY(-3px);border-color:rgba(41,173,255,.4);box-shadow:0 14px 40px -22px rgba(41,173,255,.5)}\n\n.auto h3{margin:0 0 8px;display:flex;align-items:center;gap:12px}\n.auto h3 .k{font-family:ui-monospace,monospace;font-size:12px;font-weight:700;color:#021019;background:var(--neon);border-radius:6px;padding:3px 9px;letter-spacing:.05em}\n.auto p{margin:0;color:var(--ink-dim);font-size:14.5px}\n.auto p+p{margin-top:9px}\n\n/* table */\n.tablewrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:14px;background:var(--panel);backdrop-filter:blur(7px)}\ntable{border-collapse:collapse;width:100%;min-width:480px;font-size:13.5px}\nth,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}\nth{font-family:ui-monospace,monospace;font-weight:700;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--neon);background:rgba(41,173,255,.04)}\ntr:last-child td{border-bottom:0}\ntd:first-child{color:#e9eef4;font-weight:700}\n\n/* with/without */\n.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}\n.compare .card{border-radius:14px;padding:22px;border:1px solid var(--line-strong);background:var(--panel)}\n.compare .card.bad{border-color:rgba(255,93,115,.3)}\n.compare .card.good{border-color:rgba(41,173,255,.35);box-shadow:0 0 50px -30px var(--neon) inset}\n.compare .card h4{font-family:ui-monospace,monospace;margin:0 0 10px;font-size:16px;letter-spacing:.02em}\n.compare .bad h4{color:var(--danger)}\n.compare .good h4{color:var(--neon)}\n.compare .card p{margin:0;color:var(--ink-dim);font-size:14px}\n@media (max-width:640px){.compare{grid-template-columns:1fr}}\n\n/* controls / quick guide */\n.install{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start;margin-top:6px}\n.terminal{border:1px solid var(--line-strong);border-radius:14px;background:#020306;overflow:hidden;box-shadow:0 20px 60px -40px var(--neon)}\n.terminal .bar{display:flex;align-items:center;gap:7px;padding:11px 15px;border-bottom:1px solid var(--line);background:rgba(41,173,255,.03)}\n.terminal .bar i{width:10px;height:10px;border-radius:50%;background:var(--ink-faint);display:inline-block}\n.terminal .bar i:nth-child(1){background:var(--danger)}\n.terminal .bar i:nth-child(2){background:#ffce5d}\n.terminal .bar i:nth-child(3){background:var(--neon)}\n.terminal .bar .ttl{margin-left:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)}\n.terminal pre{margin:0;padding:18px 18px 20px;font-size:13.5px;line-height:1.9;color:var(--ink);overflow-x:auto;white-space:pre}\n.terminal .pr{color:var(--neon);user-select:none}\n.terminal .cm{color:var(--ink-faint)}\n.terminal .hl{color:#eaeff4;font-weight:700}\n.install .note{font-size:14px;color:var(--ink-dim)}\n.install .note h3{margin-top:0}\n.install .reqs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}\n.install .reqs span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--neon);border:1px solid var(--line-strong);border-radius:6px;padding:5px 10px;background:var(--neon-soft)}\n.bigrepo{display:inline-flex;align-items:center;gap:11px;margin-top:6px;font-family:ui-monospace,monospace;font-weight:700;font-size:15px;letter-spacing:.01em;color:#021019;background:var(--neon);border-radius:10px;padding:13px 20px;border-bottom:0;box-shadow:0 0 30px -8px var(--neon);transition:transform .25s,box-shadow .25s}\n.bigrepo:hover{transform:translateY(-2px);box-shadow:0 0 44px -6px var(--neon)}\n.bigrepo svg{width:18px;height:18px;fill:currentColor}\n@media (max-width:640px){.install{grid-template-columns:1fr}}\n";
+export const siteCss = base + page;
