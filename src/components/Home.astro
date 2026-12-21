@@ -10,7 +10,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const altPath = lang === 'en' ? '/de/' : '/';
 ---
-<Base lang={lang} title={page.title[lang]} description={page.description} altPath={altPath} theme={theme}>
+<Base crumbs={[{ label: 'Block Shots' }]} lang={lang} title={page.title[lang]} description={page.description} altPath={altPath} theme={theme}>
   <style slot="head" set:html={siteCss}></style>
   <div class="page" set:html={page[lang]}></div>
   {pageScript && <script is:inline set:html={pageScript}></script>}

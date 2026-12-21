@@ -30,9 +30,9 @@ test('Baukasten: Astro mit luport-site-kit, base /' + SLUG + '/, EN unter / und 
   assert.ok(!existsSync(join(root, 'index.html')) && !existsSync(join(root, 'detail-base.css')), 'alte statische Seite entfernt');
 });
 
-test('Deploy per GitHub Actions mit Kit-Tag v9', () => {
+test('Deploy per GitHub Actions mit Kit-Tag v10', () => {
   const wf = read('.github/workflows/deploy.yml');
-  assert.match(wf, /KIT_REF: v9/);
+  assert.match(wf, /KIT_REF: v10/);
   assert.match(wf, /repository: luport-games\/luport-site-kit/);
   assert.match(wf, /npm test/);
 });
@@ -40,7 +40,7 @@ test('Deploy per GitHub Actions mit Kit-Tag v9', () => {
 test('Grundgerüst: Kopfzeile mit Rückweg zu luport.de, Fußzeile mit den zentralen Rechtslinks', () => {
   for (const f of ['index.html', 'de/index.html']) {
     const h = dist(f);
-    assert.match(h, /<a class="site-home" href="https:\/\/luport\.de\/"/, f);
+    assert.match(h, /<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="https:\/\/luport\.de\/" target="_top">Luport<\/a><\/li><li><a href="https:\/\/games\.luport\.de\/" target="_top">Games<\/a><\/li><li><span aria-current="page">Block Shots<\/span><\/li><\/ol><\/nav>/, f);
     assert.ok(h.includes('href="https://luport.de/impressum.html"') && h.includes('href="https://luport.de/privacy.html"'), f);
   }
 });
